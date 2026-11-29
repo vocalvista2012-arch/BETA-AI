@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BETA AI — Imagine. Generate. Present.</title>
+<meta name="description" content="BETA AI creates presentations from your ideas, with motion chosen for every element.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== 2. CSS VARIABLES & GLOBAL ===== */
+:root{--bg:#08080D;--bg2:#101018;--p:#8B5CF6;--p2:#A78BFA;--p3:#C4B5FD;--tx:#fff;--mu:#A1A1AA;--ln:rgba(255,255,255,.08);--ease:cubic-bezier(.22,1,.36,1);--hd:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--bd:'DM Sans','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--tx);font:400 16px/1.6 var(--bd);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;letter-spacing:-.025em}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--p3);outline-offset:3px}
+section{position:relative;padding:120px 6vw;max-width:1280px;margin:0 auto}
+.sec-h{max-width:640px;margin-bottom:56px}.sec-h h2{font-size:clamp(32px,4.4vw,56px)}.sec-h p{color:var(--mu);margin-top:16px;font-size:18px}
+.grad{background:linear-gradient(100deg,var(--p3),var(--p),#6D8CFF,var(--p3));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gs 6s linear infinite}
+@keyframes gs{to{background-position:-250% 0}}
+#bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.glow{position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(closest-side,rgba(139,92,246,.22),transparent);filter:blur(20px);pointer-events:none;z-index:-1}
+.divider{height:1px;max-width:1280px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--p),transparent);transform-origin:center;opacity:.5}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:12px;font-weight:600;transition:transform .3s var(--ease),box-shadow .3s,background .3s;will-change:transform}
+.btn svg{width:18px;transition:transform .3s var(--ease)}.btn:hover svg{transform:translateX(5px)}
+.btn-p{background:linear-gradient(135deg,var(--p),#6D3FE0);box-shadow:0 8px 30px -8px rgba(139,92,246,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-p:hover{box-shadow:0 12px 40px -6px rgba(139,92,246,.9),inset 0 1px 0 rgba(255,255,255,.3)}.btn-p:active{transform:scale(.97)!important}
+.btn-g{border:1px solid var(--ln);background:rgba(255,255,255,.03)}.btn-g:hover{border-color:var(--p2);background:rgba(139,92,246,.1)}
+/* ===== LOADER ===== */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:999;display:grid;place-items:center}
+#loader svg{width:72px;overflow:visible}#loader path{stroke:var(--p2);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300}
+/* ===== 3. NAVIGATION ===== */
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:min(1120px,94vw);z-index:100;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 20px;border-radius:16px;border:1px solid transparent;transition:background .4s,border-color .4s,backdrop-filter .4s,top .4s}
+nav.sc{background:rgba(12,12,18,.72);backdrop-filter:blur(16px);border-color:var(--ln);top:10px}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px var(--hd);letter-spacing:.02em}.logo svg{width:30px}
+.nl{display:flex;gap:4px}.nl a{padding:8px 14px;border-radius:9px;color:var(--mu);font-size:15px;transition:.25s}.nl a:hover,.nl a.on{color:#fff;background:rgba(255,255,255,.06)}
+.nr{display:flex;align-items:center;gap:6px}.nr .t{padding:8px 14px;color:var(--mu);font-size:15px}.nr .t:hover{color:#fff}.nr .btn{padding:10px 18px;font-size:14px}
+.burger{display:none;width:42px;height:42px;border-radius:10px;border:1px solid var(--ln)}.burger i{display:block;width:18px;height:2px;background:#fff;margin:4px auto;transition:.3s}
+#mm{position:fixed;inset:0;z-index:99;background:rgba(8,8,13,.96);backdrop-filter:blur(14px);display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10vw;visibility:hidden;opacity:0}
+#mm a,#mm button.mi{font:700 34px var(--hd);padding:8px 0;text-align:left}#mm .btn{font:600 16px var(--bd);margin-top:20px;justify-content:center}
+/* ===== 4. HERO ===== */
+#hero{padding-top:150px;padding-bottom:80px;text-align:center;max-width:1280px}
+.ann{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid rgba(139,92,246,.4);border-radius:99px;background:rgba(139,92,246,.1);font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--p3)}
+.ann b{width:7px;height:7px;border-radius:50%;background:var(--p2);box-shadow:0 0 10px var(--p);animation:pl 2s infinite}@keyframes pl{50%{opacity:.3}}
+#hero h1{font-size:clamp(44px,8.4vw,112px);margin:28px auto 24px;font-weight:800}
+#hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em}#hero h1 .w>span{display:inline-block}
+.hero-p{max-width:620px;margin:0 auto;color:var(--mu);font-size:19px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:36px 0 14px}.trust{color:var(--mu);font-size:14px}
+.stage{margin:72px auto 0;perspective:1600px;max-width:1040px;position:relative}
+.ed{display:grid;grid-template-columns:120px 1fr 220px;grid-template-rows:auto 1fr auto;border:1px solid var(--ln);border-radius:16px;background:linear-gradient(180deg,#14141f,#0d0d15);box-shadow:0 60px 120px -30px rgba(0,0,0,.8),0 0 120px -30px rgba(139,92,246,.45);text-align:left;overflow:hidden;position:relative;transform-style:preserve-3d;transition:transform .5s var(--ease)}
+.ed:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%);background-size:250% 100%;animation:sh 7s infinite;pointer-events:none;z-index:5}@keyframes sh{0%{background-position:150% 0}60%,100%{background-position:-100% 0}}
+.ed-t{grid-column:1/4;display:flex;align-items:center;gap:7px;padding:11px 16px;border-bottom:1px solid var(--ln);font-size:13px;color:var(--mu)}
+.ed-t i{width:10px;height:10px;border-radius:50%;background:#2a2a38}.ed-t span{margin:0 auto;color:#d4d4d8}.ed-t em{font-style:normal;padding:3px 10px;border-radius:6px;background:rgba(139,92,246,.18);color:var(--p3);font-size:12px}
+.th{padding:12px;display:flex;flex-direction:column;gap:10px;border-right:1px solid var(--ln)}
+.th div{aspect-ratio:16/10;border-radius:6px;background:#181826;border:1px solid var(--ln);position:relative;overflow:hidden}.th div:after{content:"";position:absolute;left:10%;top:22%;width:50%;height:6px;border-radius:3px;background:#3a3a52;box-shadow:0 12px 0 -1px #2a2a3c,0 22px 0 -1px #2a2a3c}
+.th div.a{border-color:var(--p);box-shadow:0 0 0 1px var(--p)}.th div.a:after{background:var(--p2)}
+.cv{padding:22px;display:grid;place-items:center;background:radial-gradient(circle at 50% 0,rgba(139,92,246,.1),transparent 70%)}
+.slide{width:100%;aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,#1b1233,#0c0c18 60%);border:1px solid rgba(139,92,246,.3);padding:6% 7%;display:grid;grid-template-columns:1.3fr 1fr;gap:5%;align-items:center;position:relative;overflow:hidden}
+.slide h4{font:800 clamp(14px,2.4vw,26px)/1.1 var(--hd);letter-spacing:-.02em}.slide small{display:block;color:var(--mu);font-size:clamp(8px,1vw,12px);margin-top:8px}
+.mini{display:flex;align-items:flex-end;gap:5%;height:70%}.mini i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(var(--p2),var(--p));animation:bar 3.6s var(--ease) infinite;transform-origin:bottom}.mini i:nth-child(2){animation-delay:.15s}.mini i:nth-child(3){animation-delay:.3s}.mini i:nth-child(4){animation-delay:.45s}@keyframes bar{0%{transform:scaleY(.15)}30%,85%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+.ai{padding:14px;border-left:1px solid var(--ln);display:flex;flex-direction:column;gap:10px;font-size:12.5px}
+.ai p{padding:9px 11px;border-radius:10px;background:#181826;color:#d4d4d8}.ai p.me{background:rgba(139,92,246,.18);color:#fff;margin-left:18px}.ai .ty{display:flex;gap:4px;padding:6px 4px}.ai .ty i{width:6px;height:6px;border-radius:50%;background:var(--p2);animation:ty 1.2s infinite}.ai .ty i:nth-child(2){animation-delay:.2s}.ai .ty i:nth-child(3){animation-delay:.4s}@keyframes ty{50%{transform:translateY(-4px);opacity:.4}}
+.tl{grid-column:1/4;border-top:1px solid var(--ln);padding:10px 16px;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--mu)}
+.tl .tr{flex:1;height:6px;border-radius:3px;background:#1d1d2b;position:relative;overflow:hidden}.tl .tr:after{content:"";position:absolute;inset:0 auto 0 0;width:40%;border-radius:3px;background:linear-gradient(90deg,var(--p),var(--p3));animation:sc 6s linear infinite}@keyframes sc{to{width:100%}}
+.fl{position:absolute;padding:10px 14px;border-radius:12px;background:rgba(20,20,32,.85);backdrop-filter:blur(10px);border:1px solid var(--ln);font-size:13px;text-align:left;box-shadow:0 20px 50px -15px rgba(0,0,0,.7);z-index:6;animation:fy 6s ease-in-out infinite}
+.fl b{color:var(--p3);font-weight:600}.fl.f1{left:-4%;top:22%}.fl.f2{right:-3%;bottom:20%;animation-delay:-3s}@keyframes fy{50%{transform:translateY(-12px)}}
+/* ===== 6. MOTION DEMO ===== */
+#motion{max-width:1280px}
+.demo{display:grid;grid-template-columns:1fr 280px;gap:20px}
+.dst{border:1px solid var(--ln);border-radius:18px;background:var(--bg2);padding:28px;display:grid;place-items:center}
+.ds{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1c1236,#0b0b15 65%);border-radius:12px;border:1px solid rgba(139,92,246,.25);padding:4.5% 5%;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr;gap:3% 5%;overflow:hidden;position:relative}
+.ds .hd{grid-column:1/3}.ds h3{font-size:clamp(18px,3.4vw,40px);font-weight:800}.ds h3 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-right:.25em}.ds h3 .w>span{display:inline-block}
+.ds .sub{color:var(--mu);font-size:clamp(9px,1.2vw,14px);margin-top:6px}
+.ds ul{list-style:none;font-size:clamp(9px,1.2vw,14px);display:flex;flex-direction:column;gap:7px;margin-top:8px}.ds li{display:flex;gap:8px;align-items:center}.ds li:before{content:"";width:6px;height:6px;border-radius:2px;background:var(--p2);flex:none}
+.pic{border-radius:8px;min-height:60px;background:radial-gradient(circle at 70% 30%,#e9d5ff 0 6%,transparent 7%),linear-gradient(160deg,#3b1f7a,#12122a 60%);position:relative;overflow:hidden}.pic:before{content:"";position:absolute;left:-10%;right:-10%;bottom:-25%;height:70%;background:#1d1146;border-radius:50% 50% 0 0;box-shadow:30px -14px 0 -6px #281862}
+.chart{display:flex;flex-direction:column;justify-content:flex-end;gap:6px}.bars{display:flex;align-items:flex-end;gap:6%;height:55px}.bars i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(var(--p3),var(--p));height:100%;transform-origin:bottom}
+.stat{font:800 clamp(22px,4vw,48px)/1 var(--hd);color:var(--p3)}.stat small{font:400 clamp(8px,1vw,12px) var(--bd);color:var(--mu);display:block;margin-top:2px}
+.cp{border:1px solid var(--ln);border-radius:18px;padding:22px;background:var(--bg2);display:flex;flex-direction:column;gap:18px}
+.cp h4{font:700 16px var(--hd)}.cb{display:flex;gap:8px}.cb button{flex:1;padding:11px 0;border-radius:10px;border:1px solid var(--ln);background:rgba(255,255,255,.04);font-size:14px;font-weight:500;transition:.25s}.cb button:hover{border-color:var(--p2);background:rgba(139,92,246,.14)}
+.sty{display:flex;flex-direction:column;gap:8px}.sty button{text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--ln);font-size:14px;transition:.25s}.sty button small{display:block;color:var(--mu);font-size:12px}.sty button.on{border-color:var(--p);background:rgba(139,92,246,.14)}
+.prog{height:4px;background:#1d1d2b;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--p2)}
+.ptl{font-size:12px;color:var(--mu);min-height:18px}
+/* ===== 5/6. FEATURES (bento) ===== */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.fc{border:1px solid var(--ln);border-radius:18px;padding:28px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));position:relative;overflow:hidden;transition:border-color .4s,transform .5s var(--ease);min-height:250px;display:flex;flex-direction:column;justify-content:flex-end}
+.fc:hover{border-color:rgba(167,139,250,.5);transform:translateY(-4px)}.fc h3{font-size:22px;margin:14px 0 6px}.fc p{color:var(--mu);font-size:15px}
+.fc .ic{width:40px;height:40px;border-radius:11px;background:rgba(139,92,246,.15);display:grid;place-items:center;transition:.4s var(--ease)}.fc:hover .ic{background:var(--p);transform:rotate(-8deg) scale(1.08)}.ic svg{width:21px;stroke:var(--p3);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.fc:hover .ic svg{stroke:#fff}
+.c1{grid-column:span 4}.c2{grid-column:span 2}.c3{grid-column:span 2}.c4{grid-column:span 2}.c5{grid-column:span 2}.c6{grid-column:span 6;flex-direction:row;align-items:center;justify-content:space-between;gap:30px;min-height:190px}
+.vis{position:absolute;inset:0 0 auto 0;height:55%;pointer-events:none}
+.typed{position:absolute;left:28px;top:28px;right:28px;font:500 15px var(--bd);color:#d4d4d8;padding:14px 16px;border:1px solid var(--ln);border-radius:12px;background:rgba(0,0,0,.25)}.typed:after{content:"";display:inline-block;width:2px;height:15px;background:var(--p2);margin-left:2px;vertical-align:-2px;animation:pl 1s infinite}
+.lay{position:absolute;inset:26px 28px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:90px}.lay i{border-radius:8px;border:1px dashed rgba(167,139,250,.4);transition:.6s var(--ease)}.lay i:nth-child(1){grid-row:span 2}.fc:hover .lay i:nth-child(1){background:rgba(139,92,246,.25)}.fc:hover .lay i:nth-child(3){background:rgba(139,92,246,.15)}
+.path{position:absolute;inset:20px 24px auto}.path svg{width:100%;height:80px;overflow:visible}.path .pp{stroke:var(--p2);fill:none;stroke-width:2;stroke-dasharray:6 6;animation:dash 2s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}.path circle{fill:var(--p3)}
+.conv{position:absolute;right:28px;top:26px;display:flex;flex-direction:column;gap:7px;width:55%}.conv i{height:8px;border-radius:4px;background:#2a2a3c}.conv i:nth-child(1){width:100%;background:var(--p)}.conv i:nth-child(2){width:70%}.conv i:nth-child(3){width:85%}
+.tpl{position:absolute;left:28px;top:26px;display:flex;gap:10px}.tpl i{width:62px;height:40px;border-radius:6px;border:1px solid var(--ln);background:#1b1b2a;transition:.5s var(--ease)}.tpl i:nth-child(2){background:linear-gradient(135deg,#3b1f7a,#1b1b2a)}.fc:hover .tpl i:nth-child(1){transform:translateY(-6px) rotate(-5deg)}.fc:hover .tpl i:nth-child(3){transform:translateY(-6px) rotate(5deg)}
+.ed2{display:flex;gap:6px;align-items:center}.ed2 i{width:80px;height:50px;border-radius:7px;border:1px solid var(--ln);background:#181826}.ed2 i.s{border:1px solid var(--p);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+/* ===== 7. HOW IT WORKS ===== */
+.steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.steps svg.ln{position:absolute;left:0;top:28px;width:100%;height:4px;overflow:visible}.steps svg.ln line{stroke:var(--p2);stroke-width:2}
+.st{position:relative;padding-top:68px}.st .n{position:absolute;top:0;width:58px;height:58px;border-radius:50%;background:var(--bg);border:1px solid var(--p);display:grid;place-items:center;font:700 18px var(--hd);color:var(--p3);box-shadow:0 0 30px -4px rgba(139,92,246,.6)}
+.st h3{font-size:26px;margin-bottom:8px}.st p{color:var(--mu)}
+.st .mock{margin-top:22px;border:1px solid var(--ln);border-radius:14px;padding:16px;background:var(--bg2);font-size:13px;color:#d4d4d8;min-height:112px}
+.st .mock .rw{height:8px;border-radius:4px;background:#25253a;margin-bottom:9px}
+/* ===== 8. SHOWCASE ===== */
+.show{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.sl{border-radius:14px;aspect-ratio:16/10;padding:7%;position:relative;overflow:hidden;border:1px solid var(--ln);transition:transform .6s var(--ease),box-shadow .6s;display:flex;flex-direction:column;justify-content:space-between}
+.sl:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 30px 60px -20px rgba(139,92,246,.45)}.sl h4{font:800 clamp(15px,1.9vw,23px)/1.1 var(--hd);letter-spacing:-.02em;position:relative}.sl small{font-size:12px;opacity:.7;position:relative}
+.sl .cap{position:absolute;left:14px;bottom:10px;font-size:11px;opacity:0;transition:.4s}.sl:hover .cap{opacity:.75}
+.s1{grid-column:span 3;background:#f4f4f8;color:#14142a}.s1 .rb{display:flex;gap:6px;align-items:flex-end;height:46%}.s1 .rb i{flex:1;background:#8B5CF6;border-radius:3px 3px 0 0;transition:height .8s var(--ease)}
+.s2{grid-column:span 3;background:radial-gradient(circle at 80% 20%,rgba(139,92,246,.6),transparent 50%),#0b0b16}.s2 .nd{position:absolute;right:8%;top:14%;width:44%;height:70%;opacity:.8}
+.s3{grid-column:span 2;background:linear-gradient(160deg,#fde68a,#fca5a5);color:#2a1a10}
+.s4{grid-column:span 2;background:#0f1a2e;color:#cfe3ff}.s4 .gr{position:absolute;inset:0;background-image:linear-gradient(rgba(120,170,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,255,.12) 1px,transparent 1px);background-size:22px 22px}
+.s5{grid-column:span 2;background:linear-gradient(120deg,#7c3aed,#db2777);color:#fff}.s5 .bl{position:absolute;right:-8%;bottom:-30%;width:60%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.18)}
+.s6{grid-column:span 6;aspect-ratio:auto;min-height:190px;background:linear-gradient(90deg,#06201d,#0b0b13);color:#a7f3d0;flex-direction:row;align-items:center;gap:8%}.s6 .at{width:130px;aspect-ratio:1;position:relative;flex:none}.s6 .at i{position:absolute;inset:0;border:1.5px solid rgba(110,231,183,.5);border-radius:50%;animation:rot 9s linear infinite}.s6 .at i:nth-child(2){transform:rotate(60deg) scaleY(.4);animation:none}.s6 .at i:nth-child(3){transform:rotate(-60deg) scaleY(.4);animation:none}.s6 .at b{position:absolute;inset:42%;border-radius:50%;background:#6ee7b7}@keyframes rot{to{transform:rotate(360deg)}}
+/* ===== 9. PRICING ===== */
+.pr{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.pc{border:1px solid var(--ln);border-radius:20px;padding:34px 30px;background:var(--bg2);display:flex;flex-direction:column}
+.pc.pro{background:linear-gradient(180deg,rgba(139,92,246,.22),var(--bg2) 55%);border-color:rgba(167,139,250,.6);box-shadow:0 30px 80px -30px rgba(139,92,246,.6);transform:translateY(-14px)}
+.pc h3{font-size:24px;display:flex;justify-content:space-between;align-items:center}.pc h3 em{font:600 12px var(--bd);font-style:normal;padding:4px 10px;border-radius:99px;background:var(--p);letter-spacing:.02em}
+.pc .pz{font:800 46px/1 var(--hd);margin:20px 0 4px}.pc .pz small{font:400 14px var(--bd);color:var(--mu)}.pc .nt{color:var(--mu);font-size:13px;margin-bottom:22px}
+.pc ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:30px;flex:1;font-size:15px}.pc li{display:flex;gap:10px;color:#d4d4d8}.pc li:before{content:"";width:16px;height:16px;flex:none;margin-top:3px;background:var(--p2);clip-path:polygon(14% 52%,0 66%,38% 100%,100% 24%,84% 10%,38% 70%)}
+.soon{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mu);margin-left:6px;white-space:nowrap}
+.pc .btn{justify-content:center}
+/* ===== 10. AUTH + 11. GENERATOR MODALS ===== */
+.ov{position:fixed;inset:0;z-index:200;background:rgba(5,5,9,.72);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px;visibility:hidden;opacity:0;overflow-y:auto}
+.md{width:min(480px,100%);background:#0f0f18;border:1px solid var(--ln);border-radius:22px;padding:34px;position:relative;box-shadow:0 40px 120px -20px rgba(0,0,0,.9),0 0 80px -30px var(--p)}
+.md.big{width:min(720px,100%)}.x{position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:10px;border:1px solid var(--ln);font-size:18px;line-height:1}
+.md h3{font-size:28px;margin-bottom:6px}.md>p.lead{color:var(--mu);margin-bottom:22px;font-size:15px}
+.tabs{display:flex;gap:4px;padding:4px;background:#171722;border-radius:12px;margin-bottom:24px}.tabs button{flex:1;padding:9px;border-radius:9px;color:var(--mu);font-weight:500}.tabs button.on{background:var(--p);color:#fff}
+.fld{margin-bottom:15px}.fld label{display:block;font-size:13px;color:#d4d4d8;margin-bottom:6px;font-weight:500}
+.in,select.in,textarea.in{width:100%;padding:12px 14px;border-radius:11px;background:#171722;border:1px solid var(--ln);color:#fff;font:inherit;transition:.2s}
+.in:focus{border-color:var(--p2);outline:0;box-shadow:0 0 0 3px rgba(139,92,246,.25)}.in.bad{border-color:#f87171}textarea.in{min-height:130px;resize:vertical;font-size:16px}
+.er{color:#fca5a5;font-size:12.5px;margin-top:5px;min-height:0}
+.pw{position:relative}.pw button{position:absolute;right:8px;top:7px;padding:5px 9px;font-size:12px;color:var(--p3);border-radius:7px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--mu);margin-bottom:18px;gap:10px;flex-wrap:wrap}.row a{color:var(--p3)}.row label{display:flex;gap:8px;align-items:center}
+.row input[type=checkbox]{accent-color:var(--p);width:16px;height:16px}
+.notice{margin-top:16px;padding:12px 14px;border-radius:11px;font-size:13.5px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.35);color:#ddd6fe;display:none}
+.md .btn{width:100%;justify-content:center}.btn[disabled]{opacity:.7;pointer-events:none}
+.sp{width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;display:none}.btn.ld .sp{display:block}.btn.ld svg{display:none}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.g3 .fld{margin:0}
+.gl{display:none;text-align:center;padding:30px 0}.gl .orb{width:84px;height:84px;margin:0 auto 22px;border-radius:50%;background:conic-gradient(from 0deg,var(--p),var(--p3),#6D8CFF,var(--p));animation:rot 1.6s linear infinite;-webkit-mask:radial-gradient(circle 30px,transparent 98%,#000 100%);mask:radial-gradient(circle 30px,transparent 98%,#000 100%)}
+.gl .prog{max-width:320px;margin:16px auto 0}
+.step-t{color:var(--p3);font-size:14px;min-height:22px}
+/* ===== 13. FOOTER ===== */
+footer{border-top:1px solid var(--ln);background:var(--bg2);padding:70px 6vw 30px;margin-top:60px}
+.fg{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:40px}.fg p{color:var(--mu);margin-top:14px;font-size:15px;max-width:300px}
+.fg h5{font:600 14px var(--bd);margin-bottom:14px}.fg a{display:block;color:var(--mu);font-size:15px;padding:4px 0;transition:.25s}.fg a:hover{color:#fff;transform:translateX(4px)}
+.cr{max-width:1280px;margin:50px auto 0;padding-top:24px;border-top:1px solid var(--ln);color:var(--mu);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+/* ===== 14. RESPONSIVE ===== */
+@media(max-width:980px){.nl,.nr .t,.nr .btn{display:none}.burger{display:block}.demo{grid-template-columns:1fr}.cp{order:-1}.bento .fc,.c1,.c2,.c3,.c4,.c5{grid-column:span 6}.c6{flex-direction:column;align-items:flex-start}.show .sl,.s1,.s2{grid-column:span 6}.s3,.s4,.s5{grid-column:span 6}.pr{grid-template-columns:1fr}.pc.pro{transform:none}.steps{grid-template-columns:1fr}.steps svg.ln{display:none}.fg{grid-template-columns:1fr 1fr}.ed{grid-template-columns:90px 1fr}.ai{display:none}.ed-t,.tl{grid-column:1/3}.fl{display:none}}
+@media(max-width:600px){section{padding:84px 5vw}.ed{grid-template-columns:1fr}.th{display:none}.ed-t,.tl{grid-column:1}.g3{grid-template-columns:1fr}.md{padding:26px 20px}.fg{grid-template-columns:1fr}.slide{grid-template-columns:1fr}.slide .mini{display:none}.s6{flex-direction:column;align-items:flex-start}.show{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="bgfx" aria-hidden="true"></canvas>
+<div id="loader" aria-hidden="true"><svg viewBox="0 0 60 70"><path id="lp" d="M12 6v58M12 6h18a12 12 0 010 26H12m0 0h22a16 16 0 010 32H12"/></svg></div>
+
+<!-- ===== 3. NAVIGATION ===== -->
+<nav id="nav">
+  <a href="#hero" class="logo" aria-label="BETA AI home"><svg viewBox="0 0 60 70" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C4B5FD"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><path d="M12 6v58M12 6h18a12 12 0 010 26H12m0 0h22a16 16 0 010 32H12" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>BETA AI</a>
+  <div class="nl"><a href="#hero" class="on">Home</a><a href="#features">Features</a><a href="#how">How It Works</a><a href="#templates">Templates</a><a href="#pricing">Pricing</a></div>
+  <div class="nr"><button class="t" data-auth="login">Log in</button><button class="t" data-auth="signup">Sign up</button><button class="btn btn-p mag" data-gen>TRY FOR FREE <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></button>
+    <button class="burger" id="bg" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button></div>
+</nav>
+<div id="mm"><a href="#hero">Home</a><a href="#features">Features</a><a href="#how">How It Works</a><a href="#templates">Templates</a><a href="#pricing">Pricing</a><button class="mi" data-auth="login">Log in</button><button class="mi" data-auth="signup">Sign up</button><button class="btn btn-p" data-gen>TRY FOR FREE</button></div>
+
+<main>
+<!-- ===== 4. HERO ===== -->
+<section id="hero">
+  <div class="glow" style="left:50%;top:-120px;margin-left:-320px"></div>
+  <span class="ann r0"><b></b>INTRODUCING THE FUTURE OF PRESENTATIONS</span>
+  <h1 id="h1"><span class="w"><span>Presentations,</span></span><br><span class="w"><span class="grad">Reimagined by AI.</span></span></h1>
+  <p class="hero-p r0">Turn your ideas into extraordinary presentations. Let BETA AI handle the writing, design, visuals and motion — while you focus on what matters.</p>
+  <div class="cta r0"><button class="btn btn-p mag" data-gen>TRY FOR FREE <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></button><a href="#features" class="btn btn-g mag">EXPLORE FEATURES</a></div>
+  <p class="trust r0">Create smarter. Design faster. Present better.</p>
+  <div class="stage r0" id="stage">
+    <div class="fl f1" data-d="30"><b>Motion AI</b><br>Chart → animated draw-in</div>
+    <div class="fl f2" data-d="45"><b>Layout</b><br>Title + image + stats</div>
+    <div class="ed" id="ed" data-d="10">
+      <div class="ed-t"><i></i><i></i><i></i><span>Future of Healthcare — BETA AI</span><em>Auto-saved</em></div>
+      <div class="th"><div class="a"></div><div></div><div></div><div></div></div>
+      <div class="cv"><div class="slide"><div><h4>Diagnosis, accelerated.</h4><small>How machine learning is shortening the path from scan to answer.</small></div><div class="mini"><i style="height:40%"></i><i style="height:62%"></i><i style="height:78%"></i><i style="height:100%"></i></div></div></div>
+      <div class="ai"><p class="me">Make a 10-slide deck on AI in healthcare for hospital managers.</p><p>Outline ready. I picked a count-up for the key statistic and a draw-in for the chart.</p><div class="ty"><i></i><i></i><i></i></div></div>
+      <div class="tl"><span>Motion</span><div class="tr"></div><span>Slide 1 / 10</span></div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== 5. SIGNATURE: INTELLIGENT MOTION ===== -->
+<section id="motion">
+  <div class="glow" style="right:-200px;top:40px"></div>
+  <div class="sec-h"><h2>Not just beautiful slides. Intelligent motion.</h2><p>BETA AI understands your content and chooses the right motion for every element.</p></div>
+  <div class="demo">
+    <div class="dst"><div class="ds" id="ds">
+      <div class="hd"><h3 id="dT">Growth that compounds</h3><div class="sub" id="dS">Quarterly adoption across three regions</div></div>
+      <div><ul id="dL"><li>Onboarding time cut in half</li><li>Support load shifts to self-serve</li><li>Expansion led by existing teams</li></ul><div class="stat" id="dN" style="margin-top:14px"><span id="dNv">0</span>%<small>increase in completion rate</small></div></div>
+      <div style="display:grid;grid-template-rows:1fr auto;gap:10px"><div class="pic" id="dP"></div><div class="chart"><div class="bars" id="dB"><i style="height:35%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:100%"></i></div></div></div>
+    </div></div>
+    <div class="cp">
+      <h4>Animation controls</h4>
+      <div class="cb"><button id="bPlay">Play</button><button id="bPause">Pause</button><button id="bRe">Replay</button></div>
+      <div><h4 style="margin-bottom:10px">Animation style</h4><div class="sty" id="sty"><button class="on" data-s="cinematic">Cinematic<small>Slow reveals, long easing</small></button><button data-s="soft">Soft<small>Gentle fades and drifts</small></button><button data-s="snappy">Snappy<small>Fast, confident cuts</small></button></div></div>
+      <div><div class="prog"><i id="pg"></i></div><div class="ptl" id="pt">Ready</div></div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== 6. FEATURES ===== -->
+<section id="features">
+  <div class="sec-h"><h2>Everything a presentation needs, handled.</h2><p>From the first prompt to the final transition.</p></div>
+  <div class="bento">
+    <article class="fc c1"><div class="typed">Create a 10-slide deck about renewable energy for investors</div><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></div><h3>AI Presentation Generator</h3><p>Describe your idea. Get a complete presentation.</p></article>
+    <article class="fc c2"><div class="lay"><i></i><i></i><i></i><i></i><i></i></div><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="18" rx="2"/><rect x="14" y="3" width="7" height="8" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><h3>Intelligent Design Engine</h3><p>Every slide gets a layout that fits its content.</p></article>
+    <article class="fc c3"><div class="path"><svg viewBox="0 0 200 80" preserveAspectRatio="none"><path class="pp" d="M5 70C50 70 50 10 100 10S150 70 195 20"/><circle cx="100" cy="10" r="5"/><circle cx="5" cy="70" r="4"/><circle cx="195" cy="20" r="4"/></svg></div><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17c4 0 4-10 9-10s5 10 9 10"/><circle cx="12" cy="7" r="1.5"/></svg></div><h3>Motion Graphics AI</h3><p>Every element moves with purpose.</p></article>
+    <article class="fc c4"><div class="conv"><i></i><i></i><i></i></div><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/><path d="M17 4v4m-2-2h4"/></svg></div><h3>Smart Content Generation</h3><p>Transform complex information into clear, engaging slides.</p></article>
+    <article class="fc c5"><div class="tpl"><i></i><i></i><i></i></div><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Professional Templates</h3><p>Start with beautifully designed presentation styles.</p></article>
+    <article class="fc c6"><div><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></div><h3>Editable Presentations</h3><p>Customize your slides and make them yours.</p></div><div class="ed2"><i></i><i class="s"></i><i></i><i></i></div></article>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== 7. HOW IT WORKS ===== -->
+<section id="how">
+  <div class="sec-h"><h2>From a simple idea to a stunning presentation.</h2></div>
+  <div class="steps" id="steps">
+    <svg class="ln" viewBox="0 0 100 4" preserveAspectRatio="none"><line id="stl" x1="3" y1="2" x2="97" y2="2" vector-effect="non-scaling-stroke"/></svg>
+    <div class="st"><div class="n">01</div><h3>Describe</h3><p>Tell BETA AI what you want to present.</p><div class="mock">“A pitch for a community solar program, 8 slides, friendly tone.”</div></div>
+    <div class="st"><div class="n">02</div><h3>Generate</h3><p>AI creates the content, structure, design and animations.</p><div class="mock"><div class="rw" style="width:80%"></div><div class="rw" style="width:55%"></div><div class="rw" style="width:68%"></div></div></div>
+    <div class="st"><div class="n">03</div><h3>Present</h3><p>Preview, customize and export your presentation.</p><div class="mock"><div class="rw" style="width:100%;background:var(--p)"></div><div class="rw" style="width:40%"></div></div></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== 8. SHOWCASE ===== -->
+<section id="templates">
+  <div class="sec-h"><h2>Slides for every kind of story.</h2><p>Sample layouts for six presentation types. Illustrations of the style, not customer work.</p></div>
+  <div class="show">
+    <div class="sl s1"><div><h4>Q3 strategy review</h4><small>Revenue plan and priorities</small></div><div class="rb"><i style="height:40%"></i><i style="height:60%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:100%"></i></div><span class="cap">Business</span></div>
+    <div class="sl s2"><div><h4>How neural networks learn</h4><small>A visual primer</small></div><svg class="nd" viewBox="0 0 100 70"><g stroke="#A78BFA" stroke-opacity=".5"><path d="M10 15L50 10M10 15L50 35M10 15L50 60M10 35L50 10M10 35L50 35M10 35L50 60M10 55L50 10M10 55L50 35M10 55L50 60M50 10L90 25M50 35L90 25M50 60L90 25M50 10L90 45M50 35L90 45M50 60L90 45"/></g><g fill="#C4B5FD"><circle cx="10" cy="15" r="4"/><circle cx="10" cy="35" r="4"/><circle cx="10" cy="55" r="4"/><circle cx="50" cy="10" r="4"/><circle cx="50" cy="35" r="4"/><circle cx="50" cy="60" r="4"/><circle cx="90" cy="25" r="4"/><circle cx="90" cy="45" r="4"/></g></svg><span class="cap">Artificial Intelligence</span></div>
+    <div class="sl s3"><div><h4>The water cycle</h4><small>Grade 6 science</small></div><span class="cap" style="color:#2a1a10">Education</span></div>
+    <div class="sl s4"><div class="gr"></div><div><h4 style="position:relative">Edge computing, explained</h4><small>Architecture overview</small></div><span class="cap">Technology</span></div>
+    <div class="sl s5"><div class="bl"></div><div><h4>Launch campaign</h4><small>Audience and channels</small></div><span class="cap">Marketing</span></div>
+    <div class="sl s6"><div class="at"><i></i><i></i><i></i><b></b></div><div><h4 style="font-size:clamp(20px,3vw,34px)">Inside the atom</h4><small>Structure, energy levels and why they matter</small></div><span class="cap">Science</span></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== 9. PRICING ===== -->
+<section id="pricing">
+  <div class="sec-h"><h2>Pricing that grows with you.</h2><p>Placeholder prices until plans are finalized.</p></div>
+  <div class="pr">
+    <div class="pc"><h3>Free</h3><div class="pz">$0<small> /month</small></div><div class="nt">Placeholder price</div><ul><li>Basic AI presentation generation</li><li>Limited presentations</li><li>Basic templates</li><li>Standard editing</li></ul><button class="btn btn-g" data-gen>Start free</button></div>
+    <div class="pc pro"><h3>Pro <em>Most popular</em></h3><div class="pz">$00<small> /month</small></div><div class="nt">Placeholder price</div><ul><li>More presentation generations</li><li>Advanced templates</li><li>Intelligent motion graphics</li><li>Enhanced customization</li><li>Premium export options</li></ul><button class="btn btn-p" data-gen>Try Pro</button></div>
+    <div class="pc"><h3>Team</h3><div class="pz">$00<small> /user/month</small></div><div class="nt">Placeholder price</div><ul><li>Team collaboration <span class="soon">Coming soon</span></li><li>Shared workspace <span class="soon">Coming soon</span></li><li>Team templates <span class="soon">Coming soon</span></li><li>Advanced presentation tools <span class="soon">Coming soon</span></li></ul><button class="btn btn-g" data-gen>Join the waitlist</button></div>
+  </div>
+</section>
+</main>
+
+<!-- ===== 13. FOOTER ===== -->
+<footer>
+  <div class="fg">
+    <div><a href="#hero" class="logo" style="padding:0;display:flex;color:#fff"><svg viewBox="0 0 60 70" fill="none"><path d="M12 6v58M12 6h18a12 12 0 010 26H12m0 0h22a16 16 0 010 32H12" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>BETA AI</a><p>Imagine. Generate. Present.</p></div>
+    <div><h5>Product</h5><a href="#features">Features</a><a href="#templates">Templates</a><a href="#pricing">Pricing</a></div>
+    <div><h5>Company</h5><a href="#about">About</a><a href="#contact">Contact</a></div>
+    <div><h5>Legal</h5><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Service</a></div>
+  </div>
+  <div class="cr"><span>© <span id="yr">2026</span> BETA AI. All rights reserved.</span><span>Your Ideas. Our Intelligence. Extraordinary Presentations.</span></div>
+</footer>
+
+<!-- ===== 8. AUTHENTICATION INTERFACES ===== -->
+<div class="ov" id="authOv" role="dialog" aria-modal="true" aria-label="Account"><div class="md">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div class="tabs" role="tablist"><button class="on" data-tab="login">Log in</button><button data-tab="signup">Sign up</button></div>
+  <form id="fLogin" novalidate>
+    <h3>Welcome back</h3><p class="lead">Log in to continue your presentations.</p>
+    <div class="fld"><label for="le">Email</label><input class="in" id="le" type="email" autocomplete="email" placeholder="you@company.com"><div class="er"></div></div>
+    <div class="fld"><label for="lp2">Password</label><div class="pw"><input class="in" id="lp2" type="password" autocomplete="current-password"><button type="button" data-show>Show</button></div><div class="er"></div></div>
+    <div class="row"><label><input type="checkbox"> Remember me</label><a href="#" data-forgot>Forgot password?</a></div>
+    <button class="btn btn-p" type="submit"><span class="sp"></span><span>Log in</span></button><div class="notice"></div>
+  </form>
+  <form id="fSign" novalidate hidden>
+    <h3>Create your account</h3><p class="lead">Start building presentations with BETA AI.</p>
+    <div class="fld"><label for="sn">Full name</label><input class="in" id="sn" autocomplete="name"><div class="er"></div></div>
+    <div class="fld"><label for="se">Email</label><input class="in" id="se" type="email" autocomplete="email"><div class="er"></div></div>
+    <div class="fld"><label for="sp1">Password</label><div class="pw"><input class="in" id="sp1" type="password" autocomplete="new-password"><button type="button" data-show>Show</button></div><div class="er"></div></div>
+    <div class="fld"><label for="sp2">Confirm password</label><input class="in" id="sp2" type="password" autocomplete="new-password"><div class="er"></div></div>
+    <div class="row"><label><input type="checkbox" id="st"> I accept the Terms of Service and Privacy Policy</label></div><div class="er" id="stE" style="margin:-10px 0 14px"></div>
+    <button class="btn btn-p" type="submit"><span class="sp"></span><span>Create account</span></button><div class="notice"></div>
+  </form>
+</div></div>
+
+<!-- ===== 9. GENERATOR INTERFACE ===== -->
+<div class="ov" id="genOv" role="dialog" aria-modal="true" aria-label="Presentation generator"><div class="md big">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div id="gForm"><h3>What would you like to present?</h3><p class="lead">Describe your idea and choose a few options.</p>
+    <div class="fld"><textarea class="in" id="gp" aria-label="Presentation prompt" placeholder="Example: Create a 10-slide presentation about Artificial Intelligence..."></textarea><div class="er" id="gE"></div></div>
+    <div class="g3" style="grid-template-columns:repeat(2,1fr);margin-bottom:20px">
+      <div class="fld"><label for="gn">Number of slides</label><select class="in" id="gn"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+      <div class="fld"><label for="gt">Presentation type</label><select class="in" id="gt"><option>Business</option><option>Education</option><option>Technology</option><option>Marketing</option><option>Science</option></select></div>
+      <div class="fld"><label for="gs">Design style</label><select class="in" id="gs"><option>Dark premium</option><option>Clean light</option><option>Bold colour</option><option>Minimal</option></select></div>
+      <div class="fld"><label for="gl">Language</label><select class="in" id="gl"><option>English</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option></select></div>
+    </div>
+    <button class="btn btn-p" id="gb">GENERATE PRESENTATION <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></button></div>
+  <div class="gl" id="gLoad"><div class="orb"></div><h3 style="font-size:22px">Preparing your request</h3><div class="step-t" id="gSt"></div><div class="prog"><i id="gPg"></i></div></div>
+  <div class="gl" id="gDone" style="text-align:left"><h3>Frontend is ready. The AI backend is not connected.</h3><p class="lead" id="gMsg" style="margin-top:10px"></p><button class="btn btn-g" id="gBack" style="margin-top:14px">Edit request</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+/* ===== 11. JAVASCRIPT INTERACTIONS ===== */
+/* Set this to your backend endpoint to enable real generation (see generate() below). */
+window.BETA_API_URL = "";
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches, G=!RM&&window.gsap;
+$('#yr').textContent=new Date().getFullYear();
+if(window.gsap&&window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
+
+/* Nav: scroll state, active link, mobile menu */
+const nav=$('#nav'),mm=$('#mm'),bg=$('#bg');let open=false;
+addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>30),{passive:true});
+const links=$$('.nl a');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['hero','features','how','templates','pricing'].forEach(id=>io.observe($('#'+id)));
+function menu(o){open=o;bg.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';
+  if(G){gsap.to(mm,{autoAlpha:o?1:0,duration:.35,ease:'power2.out'});if(o)gsap.fromTo(mm.children,{y:30,opacity:0},{y:0,opacity:1,stagger:.05,duration:.5,ease:'power3.out',delay:.08});
+    gsap.to(bg.children[0],{y:o?5:0,rotate:o?45:0,duration:.3});gsap.to(bg.children[1],{y:o?-5:0,rotate:o?-45:0,duration:.3})}
+  else{mm.style.visibility=o?'visible':'hidden';mm.style.opacity=o?1:0}}
+bg.onclick=()=>menu(!open);$$('#mm a,#mm button').forEach(b=>b.addEventListener('click',()=>menu(false)));
+
+/* Modals */
+let lastFocus;
+function showOv(el){lastFocus=document.activeElement;el.style.visibility='visible';document.body.style.overflow='hidden';
+  G?(gsap.to(el,{opacity:1,duration:.3}),gsap.fromTo($('.md',el),{y:40,scale:.96,opacity:0},{y:0,scale:1,opacity:1,duration:.55,ease:'power3.out'})):el.style.opacity=1;
+  setTimeout(()=>{const f=$('textarea,input:not([type=checkbox]),.x',el);f&&f.focus()},120)}
+function hideOv(el){const d=()=>{el.style.visibility='hidden';document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()};
+  G?gsap.to(el,{opacity:0,duration:.25,onComplete:d}):(el.style.opacity=0,d())}
+$$('.ov').forEach(o=>{o.addEventListener('mousedown',e=>{if(e.target===o)hideOv(o)});$('[data-close]',o).onclick=()=>hideOv(o)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.ov').forEach(o=>o.style.visibility==='visible'&&hideOv(o));open&&menu(false)}});
+$$('[data-gen]').forEach(b=>b.addEventListener('click',()=>showOv($('#genOv'))));
+function tab(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#fLogin').hidden=t!=='login';$('#fSign').hidden=t!=='signup'}
+$$('[data-auth]').forEach(b=>b.addEventListener('click',()=>{tab(b.dataset.auth);showOv($('#authOv'))}));
+$$('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+/* Auth forms: validation only. No backend, so no account is ever created or stored. */
+$$('[data-show]').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'});
+const emailOK=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+function err(i,m){i.classList.toggle('bad',!!m);i.closest('.fld').querySelector('.er').textContent=m||'';return !m}
+function note(f,m){const n=$('.notice',f);n.textContent=m;n.style.display='block'}
+function submit(f,ok,msg){const b=$('button[type=submit]',f);if(!ok)return;b.classList.add('ld');b.disabled=true;
+  setTimeout(()=>{b.classList.remove('ld');b.disabled=false;note(f,msg)},900)}
+$('#fLogin').onsubmit=e=>{e.preventDefault();const em=$('#le'),pw=$('#lp2');
+  const a=err(em,!em.value?'Enter your email.':!emailOK(em.value)?'Enter a valid email like name@company.com.':''),b=err(pw,pw.value?'':'Enter your password.');
+  submit(e.target,a&&b,'Your details look valid, but nobody was logged in: no authentication backend is connected yet. Connect Firebase Auth or your own API to enable login.')};
+$('#fSign').onsubmit=e=>{e.preventDefault();const n=$('#sn'),em=$('#se'),p1=$('#sp1'),p2=$('#sp2'),t=$('#st');
+  const r=[err(n,n.value.trim().length<2?'Enter your full name.':''),err(em,!emailOK(em.value)?'Enter a valid email like name@company.com.':''),
+  err(p1,p1.value.length<8?'Use at least 8 characters.':''),err(p2,p2.value!==p1.value?'Passwords do not match.':'')];
+  $('#stE').textContent=t.checked?'':'Accept the terms to continue.';r.push(t.checked);
+  submit(e.target,r.every(Boolean),'Your details look valid, but no account was created: no authentication backend is connected yet. Passwords are never stored in the browser.')};
+$('[data-forgot]').onclick=e=>{e.preventDefault();note($('#fLogin'),'Password reset needs an authentication backend, which is not connected yet.')};
+
+/* Generator: collects the request; real generation requires BETA_API_URL */
+let gT=[];
+async function generate(payload){
+  if(!window.BETA_API_URL)return{ok:false};
+  const r=await fetch(window.BETA_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  return{ok:r.ok,data:r.ok?await r.json():null}}
+$('#gb').onclick=async()=>{const p=$('#gp'),v=p.value.trim();
+  if(v.length<8){p.classList.add('bad');$('#gE').textContent='Describe your presentation in a sentence or more.';p.focus();return}
+  p.classList.remove('bad');$('#gE').textContent='';
+  const payload={prompt:v,slides:+$('#gn').value,type:$('#gt').value,style:$('#gs').value,language:$('#gl').value};
+  $('#gForm').style.display='none';$('#gLoad').style.display='block';
+  const steps=['Reading your idea','Planning the slide structure','Choosing layouts','Matching motion to content'];let i=0;const pg=$('#gPg');
+  $('#gSt').textContent=steps[0];G&&gsap.fromTo(pg,{width:'0%'},{width:'100%',duration:3.2,ease:'power1.inOut'});
+  const iv=setInterval(()=>{i=Math.min(i+1,steps.length-1);$('#gSt').textContent=steps[i]},800);
+  const [res]=await Promise.all([generate(payload).catch(()=>({ok:false})),new Promise(r=>setTimeout(r,3300))]);clearInterval(iv);
+  $('#gLoad').style.display='none';$('#gDone').style.display='block';
+  $('#gMsg').textContent=res.ok?'Your backend responded. Render res.data in your slide viewer here.':`AI generation needs an API connection, so nothing was generated. Your request is ready to send: ${payload.slides} slides, ${payload.type.toLowerCase()}, ${payload.style.toLowerCase()}, ${payload.language}. Set window.BETA_API_URL in index.html to connect a backend.`;
+  G&&gsap.from('#gDone',{y:16,opacity:0,duration:.5})};
+$('#gBack').onclick=()=>{$('#gDone').style.display='none';$('#gForm').style.display='block'};
+
+/* ===== 12. ANIMATION INITIALIZATION ===== */
+function splitWords(el){el.innerHTML=el.textContent.trim().split(/\s+/).map(w=>`<span class="w"><span>${w}</span></span>`).join(' ')}
+splitWords($('#dT'));
+
+/* Background particles */
+(function(){const c=$('#bgfx'),x=c.getContext('2d');let W,H,P=[];
+  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:Math.min(46,Math.floor(W/30))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,v:Math.random()*.15+.03}))};rs();addEventListener('resize',rs);
+  function d(){x.clearRect(0,0,W,H);x.fillStyle='rgba(196,181,253,.45)';P.forEach(p=>{p.y-=p.v;if(p.y<0){p.y=H;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+    if(!RM)requestAnimationFrame(d)}d()})();
+
+/* Demo timeline (real, controllable) */
+const ST={cinematic:{ease:'expo.out',d:1.1,st:.09,y:'110%'},soft:{ease:'sine.out',d:1.2,st:.14,y:'40%'},snappy:{ease:'power4.out',d:.45,st:.05,y:'110%'}};
+let tl,cur='cinematic';
+function build(s){
+  if(!G)return;tl&&tl.kill();const c=ST[s],n={v:0};
+  gsap.set(['#dT .w>span','#dS','#dL li','#dP','#dB i','#dN'],{clearProps:'all'});$('#dNv').textContent='0';
+  tl=gsap.timeline({paused:true,onUpdate(){$('#pg').style.width=(tl.progress()*100)+'%'},onComplete(){$('#pt').textContent='Complete'}});
+  tl.call(()=>$('#pt').textContent='Heading: cinematic text reveal',null,0)
+   .from('#dT .w>span',{yPercent:100,y:0,opacity:s==='soft'?0:1,duration:c.d,ease:c.ease,stagger:c.st},0)
+   .call(()=>$('#pt').textContent='Subtitle fades in',null,.5).from('#dS',{opacity:0,y:10,duration:c.d*.7,ease:c.ease},'-=.5')
+   .call(()=>$('#pt').textContent='Image: elegant entrance',null,'>-.4').from('#dP',{clipPath:'inset(0 100% 0 0 round 8px)',scale:1.08,opacity:0,duration:c.d*1.2,ease:c.ease},'<')
+   .call(()=>$('#pt').textContent='Bullets appear in sequence',null,'<+.2').from('#dL li',{x:-18,opacity:0,duration:c.d*.7,ease:c.ease,stagger:c.st*3},'<+.1')
+   .call(()=>$('#pt').textContent='Chart draws in, number counts up',null,'>-.2').from('#dB i',{scaleY:0,duration:c.d*1.1,ease:c.ease,stagger:c.st},'<')
+   .from('#dN',{opacity:0,y:12,duration:.5},'<').to(n,{v:68,duration:c.d*1.6,ease:'power2.out',onUpdate(){$('#dNv').textContent=Math.round(n.v)}},'<')
+   .to('#ds',{scale:.985,opacity:.85,duration:.5,ease:'power2.inOut',yoyo:true,repeat:1},'+=.6');
+}
+build(cur);
+$('#bPlay').onclick=()=>{if(!G)return;tl.progress()===1?tl.restart():tl.play()};
+$('#bPause').onclick=()=>{if(G){tl.pause();$('#pt').textContent='Paused'}};
+$('#bRe').onclick=()=>G&&tl.restart();
+$$('#sty button').forEach(b=>b.onclick=()=>{$$('#sty button').forEach(x=>x.classList.toggle('on',x===b));cur=b.dataset.s;build(cur);tl&&tl.play()});
+if(!G)$('#pt').textContent='Motion disabled (reduced-motion setting)';
+
+if(G){
+  /* Cinematic load: logo draws, loader lifts, hero reveals (the one orchestrated moment) */
+  const intro=gsap.timeline();
+  intro.to('#lp',{strokeDashoffset:0,duration:.9,ease:'power2.inOut'}).to('#loader',{yPercent:-100,duration:.8,ease:'expo.inOut',delay:.15})
+   .from('.logo svg',{rotate:-90,scale:.4,opacity:0,duration:.8,ease:'back.out(1.4)'},'-=.4').from('nav',{y:-30,opacity:0,duration:.7,ease:'power3.out'},'<')
+   .from('#h1 .w>span',{yPercent:110,duration:1.1,ease:'expo.out',stagger:.14},'-=.5').from('.r0',{y:24,opacity:0,duration:.8,ease:'power3.out',stagger:.08},'-=.8')
+   .from('#ed',{rotateX:18,y:60,opacity:0,duration:1.3,ease:'expo.out'},'-=.9').set('#loader',{display:'none'});
+
+  /* Scroll reveals, applied by content rather than per card */
+  $$('.sec-h').forEach(e=>gsap.from(e,{scrollTrigger:{trigger:e,start:'top 85%'},y:30,opacity:0,duration:.9,ease:'power3.out'}));
+  ScrollTrigger.batch('.fc',{start:'top 88%',onEnter:b=>gsap.from(b,{y:40,opacity:0,duration:.8,stagger:.1,ease:'power3.out',overwrite:true})});
+  ScrollTrigger.batch('.sl',{start:'top 90%',onEnter:b=>gsap.from(b,{y:40,opacity:0,scale:.97,duration:.8,stagger:.08,ease:'power3.out'})});
+  ScrollTrigger.batch('.pc',{start:'top 88%',onEnter:b=>gsap.from(b,{y:40,opacity:0,duration:.8,stagger:.12,ease:'power3.out'})});
+  $$('.divider').forEach(d=>gsap.from(d,{scrollTrigger:{trigger:d,start:'top 95%'},scaleX:0,duration:1.4,ease:'expo.out'}));
+  $$('.glow').forEach(g=>gsap.to(g,{scrollTrigger:{trigger:g.parentElement,scrub:true},y:-120}));
+  /* How it works: line draws, steps arrive in order */
+  const hs=gsap.timeline({scrollTrigger:{trigger:'#steps',start:'top 75%'}});
+  const L=$('#stl');hs.from(L,{scaleX:0,transformOrigin:'0 50%',duration:1.6,ease:'power2.inOut'});
+  $$('.st').forEach((s,i)=>hs.from(s,{y:30,opacity:0,duration:.7,ease:'power3.out'},i*.55).from($('.n',s),{scale:.4,duration:.6,ease:'back.out(2)'},i*.55));
+  /* Demo plays when it scrolls into view */
+  ScrollTrigger.create({trigger:'#ds',start:'top 70%',once:true,onEnter:()=>tl.play()});
+  /* Showcase: bars react on hover */
+  $$('.s1').forEach(s=>s.addEventListener('mouseenter',()=>gsap.fromTo($$('.rb i',s),{scaleY:.3,transformOrigin:'bottom'},{scaleY:1,duration:.8,stagger:.06,ease:'expo.out'})));
+
+  /* Hero parallax + hover depth (pointer devices only) */
+  if(matchMedia('(hover:hover)').matches){
+    const st=$('#stage'),ed=$('#ed'),ds=$$('[data-d]',st);
+    st.addEventListener('mousemove',e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      gsap.to(ed,{rotateY:x*8,rotateX:-y*6,duration:.6,ease:'power2.out'});
+      ds.forEach(el=>{if(el!==ed)gsap.to(el,{x:x*+el.dataset.d,y:y*+el.dataset.d*.7,duration:.8,ease:'power2.out'})})});
+    st.addEventListener('mouseleave',()=>{gsap.to(ed,{rotateY:0,rotateX:0,duration:.9,ease:'power3.out'});ds.forEach(el=>el!==ed&&gsap.to(el,{x:0,y:0,duration:.9}))});
+    /* Magnetic CTAs: pointer behavior is untouched, only a gentle pull is added */
+    $$('.mag').forEach(b=>{b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.22,y:(e.clientY-r.top-r.height/2)*.3,duration:.4,ease:'power3.out'})});
+      b.addEventListener('mouseleave',()=>gsap.to(b,{x:0,y:0,duration:.7,ease:'elastic.out(1,.5)'}))});
+    /* Feature cards: soft light follows the pointer */
+    $$('.fc').forEach(c=>c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.background=`radial-gradient(360px circle at ${e.clientX-r.left}px ${e.clientY-r.top}px,rgba(139,92,246,.16),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))`}));
+  }
+} else { $('#loader').style.display='none'; }
+</script>
+ <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyBibqcc-C9azIGkutpktQv2Y63Ud96cVug",
+    authDomain: "beta-ai-6447f.firebaseapp.com",
+    projectId: "beta-ai-6447f",
+    storageBucket: "beta-ai-6447f.firebasestorage.app",
+    messagingSenderId: "496536524408",
+    appId: "1:496536524408:web:77cf5893266d349ac3ff8d",
+    measurementId: "G-26W1374FXM"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script> 
+</body>
+</html>
