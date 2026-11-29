@@ -568,7 +568,11 @@ if(G){
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || data.success !== true) {
-      throw new Error(data.message || "Could not send the verification code. Please try again.");
+  throw new Error(
+    data.error ||
+    data.message ||
+    "Could not send the verification code. Please try again."
+  
     }
     showOtpScreen(otpEmail, otpPurpose);
     showNotice(otpNotice, data.message || "Verification code sent. Check your inbox and spam folder.");
