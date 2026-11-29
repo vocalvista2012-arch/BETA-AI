@@ -143,6 +143,15 @@ nav.sc{background:rgba(12,12,18,.72);backdrop-filter:blur(16px);border-color:var
 .gl{display:none;text-align:center;padding:30px 0}.gl .orb{width:84px;height:84px;margin:0 auto 22px;border-radius:50%;background:conic-gradient(from 0deg,var(--p),var(--p3),#6D8CFF,var(--p));animation:rot 1.6s linear infinite;-webkit-mask:radial-gradient(circle 30px,transparent 98%,#000 100%);mask:radial-gradient(circle 30px,transparent 98%,#000 100%)}
 .gl .prog{max-width:320px;margin:16px auto 0}
 .step-t{color:var(--p3);font-size:14px;min-height:22px}
+
+/* ===== BETA AI EMAIL OTP ===== */
+#otpPanel{display:none}
+#otpPanel .otp-box{display:flex;gap:10px;margin:18px 0}
+#otpPanel input{width:100%;text-align:center;font:700 28px var(--hd);letter-spacing:.35em;padding:14px 10px}
+#otpPanel .otp-actions{display:flex;gap:10px;flex-wrap:wrap}
+#otpPanel .otp-actions button{flex:1}
+#otpPanel .otp-hint{color:var(--mu);font-size:13px;margin:8px 0 16px}
+
 /* ===== 13. FOOTER ===== */
 footer{border-top:1px solid var(--ln);background:var(--bg2);padding:70px 6vw 30px;margin-top:60px}
 .fg{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:40px}.fg p{color:var(--mu);margin-top:14px;font-size:15px;max-width:300px}
@@ -292,6 +301,21 @@ footer{border-top:1px solid var(--ln);background:var(--bg2);padding:70px 6vw 30p
     <div class="row"><label><input type="checkbox" id="st"> I accept the Terms of Service and Privacy Policy</label></div><div class="er" id="stE" style="margin:-10px 0 14px"></div>
     <button class="btn btn-p" type="submit"><span class="sp"></span><span>Create account</span></button><div class="notice"></div>
   </form>
+  <div id="otpPanel">
+    <h3>Verify your email</h3>
+    <p class="lead">Enter the 6-digit code sent to your email address.</p>
+    <div class="fld otp-box">
+      <input class="in" id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code"
+        maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-label="6-digit email verification code">
+    </div>
+    <p class="otp-hint" id="otpHint">The code expires in 5 minutes.</p>
+    <div class="otp-actions">
+      <button class="btn btn-p" id="verifyOtpBtn" type="button">Verify code</button>
+      <button class="btn btn-g" id="resendOtpBtn" type="button">Resend code</button>
+    </div>
+    <div class="notice" id="otpNotice" role="status" aria-live="polite"></div>
+    <button class="btn btn-g" id="backAuthBtn" type="button" style="margin-top:12px">Back</button>
+  </div>
 </div></div>
 
 <!-- ===== 9. GENERATOR INTERFACE ===== -->
@@ -456,15 +480,17 @@ if(G){
   }
 } else { $('#loader').style.display='none'; }
 </script>
- <script type="module">
-  // Import the functions you need from the SDKs you need
+<script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile,
+    sendPasswordResetEmail,
+    getIdToken
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
   const firebaseConfig = {
     apiKey: "AIzaSyBibqcc-C9azIGkutpktQv2Y63Ud96cVug",
     authDomain: "beta-ai-6447f.firebaseapp.com",
@@ -475,9 +501,263 @@ if(G){
     measurementId: "G-26W1374FXM"
   };
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
+  const auth = getAuth(app);
+
+  // Public endpoint only. OTP secrets remain in Cloudflare Worker secrets.
+  const OTP_API = "https://beta-ai-otp.vocalvista2012.workers.dev";
+
+  const byId = id => document.getElementById(id);
+  const loginForm = byId("fLogin");
+  const signupForm = byId("fSign");
+  const otpPanel = byId("otpPanel");
+  const otpCode = byId("otpCode");
+  const otpNotice = byId("otpNotice");
+  const otpHint = byId("otpHint");
+  let otpPurpose = "login";
+  let otpEmail = "";
+  let otpBusy = false;
+  let betaSessionToken = null;
+
+  function showNotice(el, message, isError = false) {
+    el.textContent = message;
+    el.style.display = "block";
+    el.style.background = isError ? "rgba(248,113,113,.10)" : "rgba(139,92,246,.1)";
+    el.style.borderColor = isError ? "rgba(248,113,113,.4)" : "rgba(139,92,246,.35)";
+  }
+
+  function setBusy(button, busy, label) {
+    if (!button) return;
+    button.disabled = busy;
+    button.classList.toggle("ld", busy);
+    const span = button.querySelector("span:not(.sp)");
+    if (span && label) span.textContent = busy ? "Please wait..." : label;
+    if (!span && label) button.textContent = busy ? "Please wait..." : label;
+  }
+
+  function showOtpScreen(email, purpose) {
+    otpEmail = email;
+    otpPurpose = purpose;
+    loginForm.hidden = true;
+    signupForm.hidden = true;
+    otpPanel.style.display = "block";
+    otpCode.value = "";
+    otpNotice.style.display = "none";
+    otpHint.textContent = `A 6-digit code was sent to ${email}. It expires in 5 minutes.`;
+    setTimeout(() => otpCode.focus(), 100);
+  }
+
+  function showAuthForms() {
+    otpPanel.style.display = "none";
+    const activeTab = document.querySelector(".tabs button.on")?.dataset.tab || "login";
+    loginForm.hidden = activeTab !== "login";
+    signupForm.hidden = activeTab !== "signup";
+  }
+
+  async function firebaseToken() {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Your sign-in has expired. Please log in again.");
+    return await getIdToken(user, true);
+  }
+
+  async function sendOtp() {
+    const token = await firebaseToken();
+    const response = await fetch(`${OTP_API}/send-otp`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.success !== true) {
+      throw new Error(data.message || "Could not send the verification code. Please try again.");
+    }
+    showOtpScreen(otpEmail, otpPurpose);
+    showNotice(otpNotice, data.message || "Verification code sent. Check your inbox and spam folder.");
+  }
+
+  function firebaseError(error) {
+    const messages = {
+      "auth/email-already-in-use": "An account already exists with this email. Please log in.",
+      "auth/invalid-email": "Enter a valid email address.",
+      "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+      "auth/invalid-credential": "Email or password is incorrect.",
+      "auth/user-not-found": "No account was found with this email. Please sign up.",
+      "auth/wrong-password": "Email or password is incorrect.",
+      "auth/too-many-requests": "Too many attempts. Please wait a while and try again.",
+      "auth/network-request-failed": "Network error. Check your internet connection."
+    };
+    return messages[error.code] || error.message || "Something went wrong. Please try again.";
+  }
+
+  // Replace the previous demo-only submit handlers with real Firebase Authentication.
+  loginForm.onsubmit = async event => {
+    event.preventDefault();
+    if (otpBusy) return;
+    const email = byId("le").value.trim();
+    const password = byId("lp2").value;
+    const emailError = !email ? "Enter your email." : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "Enter a valid email." : "";
+    const passwordError = password ? "" : "Enter your password.";
+    document.querySelector("#fLogin .notice").style.display = "none";
+    if (emailError || passwordError) {
+      byId("le").closest(".fld").querySelector(".er").textContent = emailError;
+      byId("lp2").closest(".fld").querySelector(".er").textContent = passwordError;
+      return;
+    }
+    const button = loginForm.querySelector('button[type="submit"]');
+    otpBusy = true;
+    setBusy(button, true, "Log in");
+    try {
+      const credential = await signInWithEmailAndPassword(auth, email, password);
+      otpEmail = credential.user.email || email;
+      await sendOtp();
+    } catch (error) {
+      showNotice(document.querySelector("#fLogin .notice"), firebaseError(error), true);
+    } finally {
+      otpBusy = false;
+      setBusy(button, false, "Log in");
+    }
+  };
+
+  signupForm.onsubmit = async event => {
+    event.preventDefault();
+    if (otpBusy) return;
+    const name = byId("sn").value.trim();
+    const email = byId("se").value.trim();
+    const password = byId("sp1").value;
+    const confirm = byId("sp2").value;
+    const accepted = byId("st").checked;
+    const fields = [
+      [byId("sn"), name.length >= 2 ? "" : "Enter your full name."],
+      [byId("se"), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "" : "Enter a valid email."],
+      [byId("sp1"), password.length >= 8 ? "" : "Use at least 8 characters."],
+      [byId("sp2"), confirm === password ? "" : "Passwords do not match."]
+    ];
+    let valid = true;
+    for (const [input, message] of fields) {
+      input.closest(".fld").querySelector(".er").textContent = message;
+      if (message) valid = false;
+    }
+    byId("stE").textContent = accepted ? "" : "Accept the terms to continue.";
+    if (!accepted) valid = false;
+    const notice = document.querySelector("#fSign .notice");
+    notice.style.display = "none";
+    if (!valid) return;
+
+    const button = signupForm.querySelector('button[type="submit"]');
+    otpBusy = true;
+    setBusy(button, true, "Create account");
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(credential.user, { displayName: name });
+      otpEmail = credential.user.email || email;
+      await sendOtp();
+    } catch (error) {
+      showNotice(notice, firebaseError(error), true);
+    } finally {
+      otpBusy = false;
+      setBusy(button, false, "Create account");
+    }
+  };
+
+  byId("verifyOtpBtn").addEventListener("click", async () => {
+    if (otpBusy) return;
+    const code = otpCode.value.trim();
+    if (!/^\d{6}$/.test(code)) {
+      showNotice(otpNotice, "Enter the 6-digit code from your email.", true);
+      otpCode.focus();
+      return;
+    }
+    const button = byId("verifyOtpBtn");
+    otpBusy = true;
+    setBusy(button, true, "Verify code");
+    try {
+      const token = await firebaseToken();
+      const response = await fetch(`${OTP_API}/verify-otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ code })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success !== true || !data.sessionToken) {
+        throw new Error(data.message || "That code could not be verified. Check it and try again.");
+      }
+      betaSessionToken = data.sessionToken; // Kept in memory; do not put this token in public source code.
+      showNotice(otpNotice, "Email verified! Your BETA AI account is ready.");
+      otpHint.textContent = "Verification successful.";
+      byId("verifyOtpBtn").style.display = "none";
+      byId("resendOtpBtn").style.display = "none";
+      setTimeout(() => {
+        hideOv(byId("authOv"));
+        byId("verifyOtpBtn").style.display = "";
+        byId("resendOtpBtn").style.display = "";
+        showAuthForms();
+      }, 1200);
+      window.dispatchEvent(new CustomEvent("beta-ai-authenticated", {
+        detail: { user: auth.currentUser, sessionToken: betaSessionToken, purpose: otpPurpose }
+      }));
+    } catch (error) {
+      showNotice(otpNotice, error.message || "Verification failed.", true);
+    } finally {
+      otpBusy = false;
+      setBusy(button, false, "Verify code");
+    }
+  });
+
+  byId("resendOtpBtn").addEventListener("click", async () => {
+    if (otpBusy) return;
+    const button = byId("resendOtpBtn");
+    otpBusy = true;
+    setBusy(button, true, "Resend code");
+    try {
+      await sendOtp();
+    } catch (error) {
+      showNotice(otpNotice, error.message || "Could not resend the code.", true);
+    } finally {
+      otpBusy = false;
+      setBusy(button, false, "Resend code");
+    }
+  });
+
+  byId("backAuthBtn").addEventListener("click", () => {
+    showAuthForms();
+    if (otpPurpose === "signup") {
+      document.querySelector('.tabs button[data-tab="signup"]').click();
+    } else {
+      document.querySelector('.tabs button[data-tab="login"]').click();
+    }
+  });
+
+  otpCode.addEventListener("input", () => {
+    otpCode.value = otpCode.value.replace(/\D/g, "").slice(0, 6);
+  });
+  otpCode.addEventListener("keydown", event => {
+    if (event.key === "Enter") byId("verifyOtpBtn").click();
+  });
+
+  document.querySelector("[data-forgot]").addEventListener("click", async event => {
+    event.preventDefault();
+    const email = byId("le").value.trim();
+    if (!email) {
+      showNotice(document.querySelector("#fLogin .notice"), "Enter your email first, then choose Forgot password.", true);
+      byId("le").focus();
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showNotice(document.querySelector("#fLogin .notice"), "Password reset email sent. Check your inbox.");
+    } catch (error) {
+      showNotice(document.querySelector("#fLogin .notice"), firebaseError(error), true);
+    }
+  });
+
+  // Keep the short-lived BETA AI OTP session available to later frontend code.
+  window.BETA_AI_AUTH = {
+    get user() { return auth.currentUser; },
+    get sessionToken() { return betaSessionToken; },
+    getIdToken: firebaseToken
+  };
 </script> 
 </body>
 </html>
