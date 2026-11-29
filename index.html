@@ -146,12 +146,6 @@ nav.sc{background:rgba(12,12,18,.72);backdrop-filter:blur(16px);border-color:var
 .step-t{color:var(--p3);font-size:14px;min-height:22px}
 
 /* ===== BETA AI EMAIL OTP ===== */
-#otpPanel{display:none}
-#otpPanel .otp-box{display:flex;gap:10px;margin:18px 0}
-#otpPanel input{width:100%;text-align:center;font:700 28px var(--hd);letter-spacing:.35em;padding:14px 10px}
-#otpPanel .otp-actions{display:flex;gap:10px;flex-wrap:wrap}
-#otpPanel .otp-actions button{flex:1}
-#otpPanel .otp-hint{color:var(--mu);font-size:13px;margin:8px 0 16px}
 
 /* ===== 13. FOOTER ===== */
 footer{border-top:1px solid var(--ln);background:var(--bg2);padding:70px 6vw 30px;margin-top:60px}
@@ -163,20 +157,6 @@ footer{border-top:1px solid var(--ln);background:var(--bg2);padding:70px 6vw 30p
 @media(max-width:600px){section{padding:84px 5vw}.ed{grid-template-columns:1fr}.th{display:none}.ed-t,.tl{grid-column:1}.g3{grid-template-columns:1fr}.md{padding:26px 20px}.fg{grid-template-columns:1fr}.slide{grid-template-columns:1fr}.slide .mini{display:none}.s6{flex-direction:column;align-items:flex-start}.show{gap:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
-  <script
-  async
-  crossorigin="anonymous"
-  data-clerk-publishable-key="pk_test_bWFpbi1zbHVnLTE0MTEuY2xlcmsuYWNjb3VudHMuZGV2JA"
-  src="https://YOUR_CLERK_FRONTEND_API/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
-  type="text/javascript">
-</script>
- <script
-  defer
-  crossorigin="anonymous"
-  src="https://main-slug-1411.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
-  type="text/javascript">
-</script>
-
 <script
   defer
   crossorigin="anonymous"
@@ -303,43 +283,6 @@ footer{border-top:1px solid var(--ln);background:var(--bg2);padding:70px 6vw 30p
   <div class="cr"><span>© <span id="yr">2026</span> BETA AI. All rights reserved.</span><span>Your Ideas. Our Intelligence. Extraordinary Presentations.</span></div>
 </footer>
 
-<!-- ===== 8. AUTHENTICATION INTERFACES ===== -->
-<div class="ov" id="authOv" role="dialog" aria-modal="true" aria-label="Account"><div class="md">
-  <button class="x" data-close aria-label="Close">×</button>
-  <div class="tabs" role="tablist"><button class="on" data-tab="login">Log in</button><button data-tab="signup">Sign up</button></div>
-  <form id="fLogin" novalidate>
-    <h3>Welcome back</h3><p class="lead">Log in to continue your presentations.</p>
-    <div class="fld"><label for="le">Email</label><input class="in" id="le" type="email" autocomplete="email" placeholder="you@company.com"><div class="er"></div></div>
-    <div class="fld"><label for="lp2">Password</label><div class="pw"><input class="in" id="lp2" type="password" autocomplete="current-password"><button type="button" data-show>Show</button></div><div class="er"></div></div>
-    <div class="row"><label><input type="checkbox"> Remember me</label><a href="#" data-forgot>Forgot password?</a></div>
-    <button class="btn btn-p" type="submit"><span class="sp"></span><span>Log in</span></button><div class="notice"></div>
-  </form>
-  <form id="fSign" novalidate hidden>
-    <h3>Create your account</h3><p class="lead">Start building presentations with BETA AI.</p>
-    <div class="fld"><label for="sn">Full name</label><input class="in" id="sn" autocomplete="name"><div class="er"></div></div>
-    <div class="fld"><label for="se">Email</label><input class="in" id="se" type="email" autocomplete="email"><div class="er"></div></div>
-    <div class="fld"><label for="sp1">Password</label><div class="pw"><input class="in" id="sp1" type="password" autocomplete="new-password"><button type="button" data-show>Show</button></div><div class="er"></div></div>
-    <div class="fld"><label for="sp2">Confirm password</label><input class="in" id="sp2" type="password" autocomplete="new-password"><div class="er"></div></div>
-    <div class="row"><label><input type="checkbox" id="st"> I accept the Terms of Service and Privacy Policy</label></div><div class="er" id="stE" style="margin:-10px 0 14px"></div>
-    <button class="btn btn-p" type="submit"><span class="sp"></span><span>Create account</span></button><div class="notice"></div>
-  </form>
-  <div id="otpPanel">
-    <h3>Verify your email</h3>
-    <p class="lead">Enter the 6-digit code sent to your email address.</p>
-    <div class="fld otp-box">
-      <input class="in" id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code"
-        maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-label="6-digit email verification code">
-    </div>
-    <p class="otp-hint" id="otpHint">The code expires in 5 minutes.</p>
-    <div class="otp-actions">
-      <button class="btn btn-p" id="verifyOtpBtn" type="button">Verify code</button>
-      <button class="btn btn-g" id="resendOtpBtn" type="button">Resend code</button>
-    </div>
-    <div class="notice" id="otpNotice" role="status" aria-live="polite"></div>
-    <button class="btn btn-g" id="backAuthBtn" type="button" style="margin-top:12px">Back</button>
-  </div>
-</div></div>
-
 <!-- ===== 9. GENERATOR INTERFACE ===== -->
 <div class="ov" id="genOv" role="dialog" aria-modal="true" aria-label="Presentation generator"><div class="md big">
   <button class="x" data-close aria-label="Close">×</button>
@@ -389,27 +332,25 @@ function hideOv(el){const d=()=>{el.style.visibility='hidden';document.body.styl
 $$('.ov').forEach(o=>{o.addEventListener('mousedown',e=>{if(e.target===o)hideOv(o)});$('[data-close]',o).onclick=()=>hideOv(o)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.ov').forEach(o=>o.style.visibility==='visible'&&hideOv(o));open&&menu(false)}});
 $$('[data-gen]').forEach(b=>b.addEventListener('click',()=>showOv($('#genOv'))));
-function tab(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#fLogin').hidden=t!=='login';$('#fSign').hidden=t!=='signup'}
-$$('[data-auth]').forEach(b=>b.addEventListener('click',()=>{tab(b.dataset.auth);showOv($('#authOv'))}));
-$$('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-
-/* Auth forms: validation only. No backend, so no account is ever created or stored. */
-$$('[data-show]').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'});
-const emailOK=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-function err(i,m){i.classList.toggle('bad',!!m);i.closest('.fld').querySelector('.er').textContent=m||'';return !m}
-function note(f,m){const n=$('.notice',f);n.textContent=m;n.style.display='block'}
-function submit(f,ok,msg){const b=$('button[type=submit]',f);if(!ok)return;b.classList.add('ld');b.disabled=true;
-  setTimeout(()=>{b.classList.remove('ld');b.disabled=false;note(f,msg)},900)}
-$('#fLogin').onsubmit=e=>{e.preventDefault();const em=$('#le'),pw=$('#lp2');
-  const a=err(em,!em.value?'Enter your email.':!emailOK(em.value)?'Enter a valid email like name@company.com.':''),b=err(pw,pw.value?'':'Enter your password.');
-  submit(e.target,a&&b,'Your details look valid, but nobody was logged in: no authentication backend is connected yet. Connect Firebase Auth or your own API to enable login.')};
-$('#fSign').onsubmit=e=>{e.preventDefault();const n=$('#sn'),em=$('#se'),p1=$('#sp1'),p2=$('#sp2'),t=$('#st');
-  const r=[err(n,n.value.trim().length<2?'Enter your full name.':''),err(em,!emailOK(em.value)?'Enter a valid email like name@company.com.':''),
-  err(p1,p1.value.length<8?'Use at least 8 characters.':''),err(p2,p2.value!==p1.value?'Passwords do not match.':'')];
-  $('#stE').textContent=t.checked?'':'Accept the terms to continue.';r.push(t.checked);
-  submit(e.target,r.every(Boolean),'Your details look valid, but no account was created: no authentication backend is connected yet. Passwords are never stored in the browser.')};
-$('[data-forgot]').onclick=e=>{e.preventDefault();note($('#fLogin'),'Password reset needs an authentication backend, which is not connected yet.')};
-
+/* Clerk authentication: email verification codes are configured in the Clerk Dashboard. */
+let clerkLoadPromise;
+async function getClerk(){
+  if(!window.Clerk)throw new Error('Clerk did not load. Check the Clerk script and allowed domain.');
+  if(!clerkLoadPromise)clerkLoadPromise=window.Clerk.load();
+  await clerkLoadPromise;
+  return window.Clerk;
+}
+async function openClerkAuth(mode){
+  try{
+    const clerk=await getClerk();
+    if(mode==='login')clerk.openSignIn();
+    else clerk.openSignUp();
+  }catch(error){
+    console.error('Clerk authentication error:',error);
+    alert('BETA AI sign-in is temporarily unavailable. Please refresh and try again.');
+  }
+}
+$('[data-auth]').forEach(b=>b.addEventListener('click',()=>openClerkAuth(b.dataset.auth)));
 /* Generator: collects the request; real generation requires BETA_API_URL */
 let gT=[];
 async function generate(payload){
@@ -502,25 +443,11 @@ if(G){
   }
 } else { $('#loader').style.display='none'; }
 </script>
-
- <script>
-window.addEventListener("load", async () => {
-  try {
-    await Clerk.load({
-      ui: { ClerkUI: window.__internal_ClerkUICtor }
-    });
-
-    document.getElementById("beta-login")
-      ?.addEventListener("click", () => Clerk.openSignIn());
-
-    document.getElementById("beta-signup")
-      ?.addEventListener("click", () => Clerk.openSignUp());
-
-    console.log("BETA AI authentication ready!");
-  } catch (error) {
-    console.error("Clerk error:", error);
-  }
+<script>
+window.addEventListener('load',()=>{
+  getClerk().then(()=>console.log('BETA AI Clerk authentication ready.'))
+    .catch(error=>console.error('Clerk initialization failed:',error));
 });
-</script> 
+</script>
 </body>
 </html>
